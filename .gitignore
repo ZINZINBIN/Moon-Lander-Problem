@@ -1,0 +1,22 @@
+# .zip file
+*.zip
+
+# mat file
+*.mat
+
+# pickle file
+*.pkl
+
+# log file
+*.err
+*.out
+
+# result file
+*.gif
+
+# slurm
+*.slurm
+
+# cache
+__pycache__/
+*.pyc
