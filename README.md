@@ -12,7 +12,7 @@ You can check the numerical result from the "result" directory which is automati
 
 ## Implementation
 ### Transcription: Direct method
-In this problem, we use single-shooting method, where the input $u(t)$ is parameterized with $N_p$ parameters. $(u_i)_{i=1}^{N_p}$ is a collection of the point value of the input, which is then interpolated by linear interpolation method with scipy.interpolate. Let the state vector $\eta_t:= [x_t, \dot{x}_t]^T \in \mathbb{R}^2$. Then, the dynamics of the system is given by
+In this problem, we use single-shooting method. Compared to multiple-shootig method, single-shooting method is more simple to be implemented and use fewer decision variables. The system's dynamics is linear and the cost function depends only for the input, indicating that it would be beneficial because we just consider the input parameterization. For thos, we decided to use a single-shooting method. In a single-shooting method, the input $u(t)$ is parameterized with $N_p$ parameters. $(u_i)_{i=1}^{N_p}$ is a collection of the point value of the input, which is then interpolated by linear interpolation method with scipy.interpolate. Let the state vector $\eta_t:= [x_t, \dot{x}_t]^T \in \mathbb{R}^2$. Then, the dynamics of the system is given by
 
 $$
 \dot{\eta_t} = f(\eta_t, u_t, t) := \begin{bmatrix} \dot{x}_t \\ -g + u_t \end{bmatrix}
