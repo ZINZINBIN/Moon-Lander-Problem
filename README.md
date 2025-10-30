@@ -1,7 +1,7 @@
 ## Optimal Control: Moon Lander Problem
 ## Introduction
 
-This introduces the assignment 03 of MAE 546 with indirect method for Moon Lander problem. The objective of this problem is to land a spacecraft from vertical descent to the surface of the Moon with an initial altitude and velocity. 
+This document is for the assignment 03 of MAE 546 with indirect method for Moon Lander problem. The objective of this problem is to land a spacecraft from vertical descent to the surface of the Moon with an initial altitude and velocity. 
 
 The code is available via <a id='https://github.com/ZINZINBIN/Moon-lander-problem'>https://github.com/ZINZINBIN/Moon-lander-problem</a>. We utilized one of the direct methods called single shooting method, and the collocation approach, integrated with Scipy package to solve the optimal problem. You can execute the code from terminal by
 ```bash
