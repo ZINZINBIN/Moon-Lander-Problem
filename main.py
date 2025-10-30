@@ -133,7 +133,7 @@ def optimize_fixed_terminal_time(
         constraints=[
             {"type": "eq", "fun": _constraint_eq},
         ],
-        options={"disp": disp, "maxiter": 1000, "ftol": 1e-9},
+        options={"disp": disp, "maxiter": 500, "ftol": 1e-9},
     )
 
     po = result.x    
@@ -185,7 +185,7 @@ def optimize(
         constraints=[
             {"type": "eq", "fun": _constraint_eq},
         ],
-        options={"disp": disp, "maxiter": 1000, "ftol":1e-9},
+        options={"disp": disp, "maxiter": 500, "ftol":1e-9},
     )
 
     po = result.x[:-1]    
@@ -258,7 +258,7 @@ def optimize_collocation(
         constraints=[
             {"type": "eq", "fun": _constraint_eq},
         ],
-        options={"disp": disp, "maxiter": 1000, "ftol":1e-9},
+        options={"disp": disp, "maxiter": 500, "ftol":1e-9},
     )
 
     x_col = result.x[:N]
@@ -288,7 +288,7 @@ def plot_phase_space_over_time(
         os.makedirs(dirname)
 
     # Create plots
-    fig, ax = plt.subplots(1, 1, figsize=(6, 6))
+    fig, ax = plt.subplots(1, 1, figsize=(4, 4))
 
     x_traj = np.array([traj[idx][0] for idx in range(len(traj))])
     v_traj = np.array([traj[idx][1] for idx in range(len(traj))])
@@ -300,7 +300,7 @@ def plot_phase_space_over_time(
     v_f = final_state[1]
 
     ax.plot(x_traj, v_traj, "r--", label = "Trajectory")
-    ax.plot(x_traj[-1], v_traj[-1], "r^", label=r"$(X(t=t_f),\dot{X}(t=t_f))$")
+    ax.plot(x_traj[-1], v_traj[-1], "r^", label=r"$(x(t=t_f),\dot{x}(t=t_f))$")
     ax.plot(x_i, v_i, 'b^', label = r"Initial")
     ax.plot(x_f, v_f, "k^", label = r"Terminal")
 
@@ -309,8 +309,8 @@ def plot_phase_space_over_time(
         v_col = np.array([collocation_points[idx][1] for idx in range(len(collocation_points))])        
         ax.plot(x_col, v_col, 'go', label = "collocation")
 
-    ax.set_xlabel(r"$X_t$")
-    ax.set_ylabel(r"$\dot{X}_t$")
+    ax.set_xlabel(r"$x_t$")
+    ax.set_ylabel(r"$\dot{x}_t$")
     ax.legend()
     ax.grid(True)
 
@@ -345,17 +345,17 @@ def plot_state_over_time(
     ut = u_func(ts)
 
     # Create plots
-    fig, axes = plt.subplots(3, 1, figsize=(6, 9), sharex=True)
+    fig, axes = plt.subplots(3, 1, figsize=(5, 6), sharex=True)
     axes = axes.ravel()
 
     axes[0].plot(ts, xt)
-    axes[0].axhline(y=xf, color="r", linestyle="--", label=r"$X_t = 0$")
-    axes[0].set_ylabel(r"$X_t$")
+    axes[0].axhline(y=xf, color="r", linestyle="--", label=r"$x_t = 0$")
+    axes[0].set_ylabel(r"$x_t$")
     axes[0].grid(True)
 
     axes[1].plot(ts, vt)
-    axes[1].axhline(y=vf, color="r", linestyle="--", label=r"$\dot{X}_t = 0$")
-    axes[1].set_ylabel(r"$\dot{X}_t$")
+    axes[1].axhline(y=vf, color="r", linestyle="--", label=r"$\dot{x}_t = 0$")
+    axes[1].set_ylabel(r"$\dot{x}_t$")
     axes[1].grid(True)
 
     axes[2].plot(ts, ut)
@@ -404,7 +404,7 @@ if __name__ == "__main__":
     po, u_func_01 = optimize_fixed_terminal_time(tf, Np, n_deg, umin, umax, xi, vi, xf, vf, g, disp)
 
     # plot the optimial trajectory for case 01
-    Nt = 100
+    Nt = 1000
     Xf, traj_01 = simulate(tf, Nt, u_func_01, xi, vi, g)
     J_01 = compute_J(np.linspace(0,tf,Nt,endpoint=True), u_func_01, n_deg)
 
