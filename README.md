@@ -30,13 +30,13 @@ def RK4(eta:np.array, grad_func:Callable, t:float, dt:float) -> np.array:
     return eta + 1 / 6 * dt * (grad_eta_1 + grad_eta_2 * 2 + grad_eta_3 * 2 + grad_eta_4)
 ```
 
-The number of the temporal mesh for updating the dynamics is $N_t = 1000$. For each time interval $[\tau_i, \tau_{i+1}]$, we use a Gauss-Legendre collocation method to compute the integral for the cost function, where the number of the collocation points is 9. 
+The number of the temporal mesh for updating the dynamics is $N_t = 100$. For each time interval $[\tau_i, \tau_{i+1}]$, we use a Gauss-Legendre collocation method to compute the integral for the cost function, where the number of the collocation points is 9. 
 
 $$
 J(u) = \int_0^{t_f} u_t dt \approx \sum_{i=0}^{N_l} w_i u_i dt
 $$
 
-The decision variables are $p := [t_f, u_1,\cdots,u_{N_p}] \in \mathbb{R}^{N_p + 1}$ for the free terminal time case, whereas  $p = [u_1,\cdots,u_{N_p}] \in \mathbb{R}^{N_p}$ for the fixed terminal time case. The constraints are then given as
+The decision variables are $p := [t_f, u_1,\cdots,u_{N_p}] \in \mathbb{R}^{N_p + 1}$ for the free terminal time case, whereas  $p = [u_1,\cdots,u_{N_p}] \in \mathbb{R}^{N_p}$ for the fixed terminal time case. In our problem, we set $N_p=50$. The constraints are then given as
 
 $$
 x_{t_f} = 0, \quad \dot{x}_{t_f} = 0, \quad 0 \leq u_i \leq u_{max}
@@ -59,12 +59,12 @@ The following two parts are related to Problem 2 and 3. We set $t_f = 5.0$ as a 
 
 - Trajectory on a phase space over time
 <div>
-    <img src="./result/shooting/phase_space_01.png">
+    <img src="./result/shooting/phase_space_01.png", width = "50%">
 </div>
 
 - Optimal state and control over the time interval $[0,t_f]$
 <div>
-    <img src="./result/shooting/state_01.png">
+    <img src="./result/shooting/state_01.png", width = "50%">
 </div>
 
 ### Single-shooting method with a terminal time as a decision variable
@@ -72,12 +72,12 @@ In this case, we set $t_f$ as a decision varaiable, and again, use a single-shoo
 
 - Trajectory on a phase space over time
 <div>
-    <img src="./result/shooting/phase_space_02.png">
+    <img src="./result/shooting/phase_space_02.png", width = "50%">
 </div>
 
 - Optimal state and control over the time interval $[0,t_f]$
 <div>
-    <img src="./result/shooting/state_02.png">
+    <img src="./result/shooting/state_02.png", width = "50%">
 </div>
 
 ### Problem 4. Single-shooting method with a small terminal time
@@ -85,28 +85,30 @@ This part corresponds to Problem 4. We check what happens if the fixed $t_f = 3.
 
 - Trajectory on a phase space over time
 <div>
-    <img src="./result/shooting/phase_space_03.png">
+    <img src="./result/shooting/phase_space_03.png", width = "50%">
 </div>
 
 - Optimal state and control over the time interval $[0,t_f]$
 <div>
-    <img src="./result/shooting/state_03.png">
+    <img src="./result/shooting/state_03.png", width = "50%">
 </div>
 
 ### Problem 5. Collocation approach
 This part is related to Problem 5. We use a collocation approach with a trapezoidal collocation. In this case, the optimal terminal time is $t_f = 4.166$ (s), and the corresponding cost function minimized is $J = 8.249$, which are close to single-shooting method with an optimal terminal time. Each collocation point of the phase space and state vs time graph corresponds to the trajectory with an optimal input obtained by the collocation approach, as seen in below figure. 
 
+- Trajectory on a phase space over time
 <div>
-    <img src="./result/collocation/phase_space.png">
+    <img src="./result/collocation/phase_space.png", width = "50%">
 </div>
 
+- Optimal state and control over the time interval $[0,t_f]$
 <div>
-    <img src="./result/collocation/state.png">
+    <img src="./result/collocation/state.png", width = "50%">
 </div>
 
 ###  Parameter analysis: $J(u)$ vs $t_f$ and $u_{max}$ vs $t_f$
 The left figure represents $u_{max}$ vs $t^{\star}_f$, while the right figure shows $u_{max}$ vs $J(u^{\star})$. Both figures indicates that the optimal terminal time and the cost corresponding to parameter g tend to be reduced as $u_{max}$ increases. This is somewhat intutive; If the upper bound of the input get larger, then it is possible to reduce the time required to deaccelerate the falling speed, meaning that the time interval can be smaller. And this also affects the $J(u) = \int_0^{t_f} u_t dt$; $\dot{X}_t = \dot{X}_{0} + \int_0^{t} u_s ds - gt$ should be zero at $t=t_f$. If $t_f$ is reduced, then the corresponding cost function is also decreased. 
  
 <div>
-    <img src="./result/umax_curve.png">
+    <img src="./result/umax_curve.png", width = "75%">
 </div>

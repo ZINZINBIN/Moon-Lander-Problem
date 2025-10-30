@@ -137,7 +137,7 @@ def optimize_fixed_terminal_time(
     )
 
     po = result.x    
-    u_func = interp1d(ts, po, kind='linear', bounds_error=False, fill_value=(po[0], po[-1]))
+    u_func = interp1d(ts, po, kind='linear', bounds_error=False, fill_value="extrapolate") # (po[0], po[-1])
     return po, u_func
 
 def optimize(
@@ -192,7 +192,7 @@ def optimize(
     tf = result.x[-1]
     ts = np.linspace(0, tf, Np, endpoint=True)
 
-    u_func = interp1d(ts, po, kind='linear', bounds_error=False, fill_value=(po[0], po[-1]))
+    u_func = interp1d(ts, po, kind='linear', bounds_error=False, fill_value="extrapolate") # (po[0], po[-1])
     return po, u_func, tf
 
 def optimize_collocation(
@@ -218,7 +218,7 @@ def optimize_collocation(
         u_col = p[2*N:-1]
         tf = p[-1]
         ts = np.linspace(0, tf, N, endpoint=True)
-        u_func = interp1d(ts, u_col, kind='linear', bounds_error=False, fill_value=(u_col[0], u_col[-1]))
+        u_func = interp1d(ts, u_col, kind='linear', bounds_error=False, fill_value="extrapolate") # (u_col[0], u_col[-1])
         return compute_J(ts, u_func, n_deg)
 
     def _constraint_eq(p:np.array):  
@@ -369,9 +369,9 @@ def plot_state_over_time(
         v_col = np.array([collocation_points[idx][1] for idx in range(len(collocation_points))]) 
         u_col = np.array([collocation_points[idx][2] for idx in range(len(collocation_points))])    
             
-        axes[0].plot(t_col, x_col, 'go')
-        axes[1].plot(t_col, v_col, 'go')
-        axes[2].plot(t_col, u_col, "go")
+        axes[0].plot(t_col, x_col, 'go', markersize = 0.75)
+        axes[1].plot(t_col, v_col, 'go', markersize = 0.75)
+        axes[2].plot(t_col, u_col, "go", markersize = 0.75)
 
     fig.tight_layout()
     plt.savefig(filepath, dpi=120)
@@ -396,7 +396,7 @@ if __name__ == "__main__":
 
     # Parameters for numerical computation
     n_deg = 4       # Gauss-legendre collocation degree
-    Np = 32         # Number of input parameter
+    Np = 50         # Number of input parameter
     disp = False    # display status on / off
 
     # Case 01. terminal time as a parameter (not a decision variable case)
@@ -404,10 +404,10 @@ if __name__ == "__main__":
     po, u_func_01 = optimize_fixed_terminal_time(tf, Np, n_deg, umin, umax, xi, vi, xf, vf, g, disp)
 
     # plot the optimial trajectory for case 01
-    Nt = 1000
+    Nt = 100
     Xf, traj_01 = simulate(tf, Nt, u_func_01, xi, vi, g)
     J_01 = compute_J(np.linspace(0,tf,Nt,endpoint=True), u_func_01, n_deg)
-
+    
     # plot the time evolution of the state in a phase space
     plot_phase_space_over_time("phase_space_01.png", "./result/shooting/", traj_01, [xi,vi], [xf,vf])
 
