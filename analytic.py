@@ -119,6 +119,7 @@ def plot_state_over_time(
     vf:float,
     g:float,
     collocation_points:Optional[List] = None,
+    tc:Optional[float] = None,
 ):
     # check directory
     filepath = os.path.join(dirname, filename)
@@ -152,12 +153,15 @@ def plot_state_over_time(
     axes[2].set_ylabel(r"$u_t$")
     axes[2].grid(True)
 
+    if tc is not None:
+        axes[2].axvline(x=tc, color="r", linestyle="--", label=r"$t = t_c$")
+
     if collocation_points is not None:
         t_col = np.linspace(0, tf, len(collocation_points))
         x_col = np.array([collocation_points[idx][0] for idx in range(len(collocation_points))])
         v_col = np.array([collocation_points[idx][1] for idx in range(len(collocation_points))]) 
         u_col = np.array([collocation_points[idx][2] for idx in range(len(collocation_points))])    
-            
+
         axes[0].plot(t_col, x_col, 'go', markersize = 0.75)
         axes[1].plot(t_col, v_col, 'go', markersize = 0.75)
         axes[2].plot(t_col, u_col, "go", markersize = 0.75)
@@ -328,38 +332,40 @@ if __name__ == "__main__":
 
     def u_optimal(t:float):
         t = np.asarray(t)
-        res = umax * np.heaviside(t - tc, 0.0)
+        res = umax * np.heaviside(t - tc, 1.0)
         return float(res) if res.shape == () else res
 
     # Analytic solution
-    Nt = 100
+    Nt = 1000
     Xf, traj = simulate(tf, Nt, u_optimal, xi, vi, g)
     J_optimal = compute_J(np.linspace(0, tf, Nt, endpoint=True), u_optimal, n_deg)
 
     print(r"(Analytic) | J:{:.3f} | tf:{:.3f}".format(J_optimal, tf))
+    print(r"(Analytic) | Xf:{:.3f} | Vf:{:.3f}".format(traj[-1][0], traj[-1][1]))
 
     # plot the time evolution of the state in a phase space
     plot_phase_space_over_time("phase_space.png", "./result/analytic/", traj, [xi,vi], [xf,vf])
 
     # plot the time evolution of xt, vt, and ut
-    plot_state_over_time("state.png", "./result/analytic/", tf, Nt, u_optimal, xi, vi, xf, vf, g)
+    plot_state_over_time("state.png", "./result/analytic/", tf, Nt, u_optimal, xi, vi, xf, vf, g, None, tc)
 
     # Direct method
-    Np = 50
+    Np = 40
     po_d, u_func_d, tf_op_d = optimize(5.0, Np, n_deg, umin, umax, xi, vi, xf, vf, g, False)
     Xf, traj = simulate(tf_op_d, Nt, u_func_d, xi, vi, g)
     J_d = compute_J(np.linspace(0, tf_op_d, Nt, endpoint=True), u_func_d, n_deg)
 
     print(r"(Single shooting) | J:{:.3f} | tf:{:.3f}".format(J_d, tf_op_d))
-    
+    print(r"(Single shooting) | Xf:{:.3f} | Vf:{:.3f}".format(traj[-1][0], traj[-1][1]))
+
     # plot the time evolution of the state in a phase space
     plot_phase_space_over_time("phase_space_direct.png", "./result/analytic/", traj, [xi,vi], [xf,vf])
 
     # plot the time evolution of xt, vt, and ut
-    plot_state_over_time("state_direct.png", "./result/analytic/", tf_op_d, Nt, u_func_d, xi, vi, xf, vf, g)
+    plot_state_over_time("state_direct.png", "./result/analytic/", tf_op_d, Nt, u_func_d, xi, vi, xf, vf, g, None, tc)
 
     # Collocation method
-    N_col = 50
+    N_col = 40
 
     col_pts, tf_col, u_func_col = optimize_collocation(5.0, N_col, umin, umax, xi, vi, xf, vf, g, False)
     Xf, traj = simulate(tf_col, Nt, u_func_col, xi, vi, g)
@@ -367,9 +373,10 @@ if __name__ == "__main__":
     J_col = compute_J(np.linspace(0, tf_col, N_col, endpoint=True), u_func_col, n_deg)
 
     print(r"(Collocation) | J:{:.3f} | tf:{:.3f}".format(J_col, tf_col))
-    
+    print(r"(Collocation) | Xf:{:.3f} | Vf:{:.3f}".format(traj[-1][0], traj[-1][1]))
+
     # plot the time evolution of the state in a phase space
     plot_phase_space_over_time("phase_space_collocation.png", "./result/analytic/", traj, [xi,vi], [xf,vf])
 
     # plot the time evolution of xt, vt, and ut
-    plot_state_over_time("state_collocation.png", "./result/analytic/", tf_col, Nt, u_func_col, xi, vi, xf, vf, g)
+    plot_state_over_time("state_collocation.png", "./result/analytic/", tf_col, Nt, u_func_col, xi, vi, xf, vf, g, None, tc)
