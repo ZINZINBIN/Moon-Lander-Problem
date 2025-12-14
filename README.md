@@ -1,7 +1,11 @@
-## Optimal Control: Moon Lander Problem
+## Moon lander problem with minimum fuel cost
 ## Introduction
 
 This document is for the assignment 03 of MAE 546 with indirect method for Moon Lander problem. The objective of this problem is to land a spacecraft from vertical descent to the surface of the Moon with an initial altitude and velocity. 
+
+```math
+\inf_{u \in \cal{U}} \{ J[u;X_0]:= \int_{t=0}^{t=t_f} u_s ds \quad \text{s.t} \quad \ddot{X_t}= -g + u_t \quad \text{with} \quad \cal{U}:C^1([0,t_f];[0,3])  \}
+```
 
 The code is available via <a id='https://github.com/ZINZINBIN/Moon-lander-problem'>https://github.com/ZINZINBIN/Moon-lander-problem</a>. We utilized one of the direct methods called single shooting method, and the collocation approach, integrated with Scipy package to solve the optimal problem. You can execute the code from terminal by
 ```bash
@@ -22,11 +26,11 @@ For each time interval $[\tau_{i}, \tau_{i+1}]$, we define $u_t= -u_i
 \frac{t - \tau_{i+1}}{\tau_{i+1} - \tau_{i}} + u_{i+1} \frac{t - \tau_i}{\tau_{i+1} - \tau_{i}}$. Then, we use Runge-Kunta 4th order method for a high accuracy to get the next state, where the code is given by below.
 
 ```python
-def RK4(eta:np.array, grad_func:Callable, t:float, dt:float) -> np.array:
-    grad_eta_1 = grad_func(eta, t)
-    grad_eta_2 = grad_func(eta + 0.5 * dt * grad_eta_1, t + 0.5 * dt)
-    grad_eta_3 = grad_func(eta + 0.5 * dt * grad_eta_2, t + 0.5 * dt)
-    grad_eta_4 = grad_func(eta + dt * grad_eta_3, t + dt)
+def RK4(eta:np.array, func:Callable, t:float, dt:float) -> np.array:
+    grad_eta_1 = func(eta, t)
+    grad_eta_2 = func(eta + 0.5 * dt * grad_eta_1, t + 0.5 * dt)
+    grad_eta_3 = func(eta + 0.5 * dt * grad_eta_2, t + 0.5 * dt)
+    grad_eta_4 = func(eta + dt * grad_eta_3, t + dt)
     return eta + 1 / 6 * dt * (grad_eta_1 + grad_eta_2 * 2 + grad_eta_3 * 2 + grad_eta_4)
 ```
 

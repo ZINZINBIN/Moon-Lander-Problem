@@ -24,11 +24,11 @@ from scipy.interpolate import interp1d
 def get_leggauss(n:int):
     return leggauss(n)
 
-def RK4(eta:np.array, grad_func:Callable, t:float, dt:float) -> np.array:
-    grad_eta_1 = grad_func(eta, t)
-    grad_eta_2 = grad_func(eta + 0.5 * dt * grad_eta_1, t + 0.5 * dt)
-    grad_eta_3 = grad_func(eta + 0.5 * dt * grad_eta_2, t + 0.5 * dt)
-    grad_eta_4 = grad_func(eta + dt * grad_eta_3, t + dt)
+def RK4(eta:np.array, func:Callable, t:float, dt:float) -> np.array:
+    grad_eta_1 = func(eta, t)
+    grad_eta_2 = func(eta + 0.5 * dt * grad_eta_1, t + 0.5 * dt)
+    grad_eta_3 = func(eta + 0.5 * dt * grad_eta_2, t + 0.5 * dt)
+    grad_eta_4 = func(eta + dt * grad_eta_3, t + dt)
     return eta + 1 / 6 * dt * (grad_eta_1 + grad_eta_2 * 2 + grad_eta_3 * 2 + grad_eta_4)
 
 def flow_map(eta:np.array, u_func:Callable, t:float, g:float):
@@ -393,6 +393,7 @@ if __name__ == "__main__":
     vi = -2.0       # initial velocity
     xf = 0.0        # terminal position
     vf = 0.0        # terminal velocity
+    Nt = 100        # Number of temporal data point
 
     # Parameters for numerical computation
     n_deg = 4       # Gauss-legendre collocation degree
@@ -404,10 +405,9 @@ if __name__ == "__main__":
     po, u_func_01 = optimize_fixed_terminal_time(tf, Np, n_deg, umin, umax, xi, vi, xf, vf, g, disp)
 
     # plot the optimial trajectory for case 01
-    Nt = 100
     Xf, traj_01 = simulate(tf, Nt, u_func_01, xi, vi, g)
     J_01 = compute_J(np.linspace(0,tf,Nt,endpoint=True), u_func_01, n_deg)
-    
+
     # plot the time evolution of the state in a phase space
     plot_phase_space_over_time("phase_space_01.png", "./result/shooting/", traj_01, [xi,vi], [xf,vf])
 
